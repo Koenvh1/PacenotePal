@@ -123,7 +123,7 @@ class ACRally:
         while not self.exit_all and not self.started:
             time.sleep(0.1)
 
-        util.play_beep()
+        # util.play_beep()
 
         # Do not play too many notes ahead of time
         previous_distances = []
