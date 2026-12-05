@@ -4,6 +4,10 @@ import time
 import tkinter as tk
 from tkinter import ttk
 
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.figure import Figure
 from pycaw import pycaw
 import yaml
 
@@ -82,7 +86,7 @@ class Main:
         settings_window = tk.Toplevel(self.root)
         settings_window.title("Settings")
         settings_window.iconbitmap(util.resource_path("icon.ico"))
-        settings_window.geometry("280x400")
+        settings_window.geometry("280x600")
 
         settings_frame = ttk.Frame(settings_window)
         settings_frame.pack(fill="x", padx=10, pady=10)
@@ -122,6 +126,63 @@ class Main:
                                        "making \"Call distance\" the distance in metres"
                   ).grid(column=0, columnspan=2, row=6, sticky="W")
 
+        plot_frame = ttk.Frame(settings_frame)
+        plot_frame.grid(column=0, row=7, columnspan=2, padx=5, pady=5)
+
+        def plot():
+            for child in plot_frame.winfo_children():
+                child.destroy()
+
+            x = np.linspace(0, 250, 251)
+            y = call_distance_var.get() * ((x * (5/18))**call_speed_multiplier_var.get())
+
+            fig = Figure(figsize=(2.5, 2.0), dpi=100)
+            ax = fig.add_subplot(111)
+            fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
+
+            ax.plot(x, y, color="red", label="Call distance")
+            ax.set_xlim(0, 250)
+            ax.set_ylim(0, y.max())
+
+            ax.margins(0)
+
+            for spine in ax.spines.values():
+                spine.set_visible(False)
+
+            ax.tick_params(
+                axis="both",
+                direction="in",
+                pad=-18,
+                labelsize=8,
+                labelcolor="black",
+                length=4,
+                color="black",
+            )
+
+            ax.set_xticks(ax.get_xticks()[1:-1])
+            ax.set_yticks(ax.get_yticks()[1:-1])
+
+            label_style = dict(
+                transform=ax.transAxes,  # 0-1 coordinates relative to the axes
+                fontsize=9,
+                color="black",
+                alpha=0.55,  # faint
+            )
+            ax.text(0.98, 0.15, "Speed (km/h)", ha="right", va="bottom", **label_style)
+            ax.text(0.13, 0.98, "Distance (m)", ha="left", va="top", rotation=90, **label_style)
+
+            ax.grid(True, color="black", linewidth=0.4, alpha=0.3)
+
+            canvas = FigureCanvasTkAgg(fig, master=plot_frame)
+            widget = canvas.get_tk_widget()
+            widget.configure(width=250, height=200, highlightthickness=0, borderwidth=0)
+            widget.pack()
+            canvas.draw()
+
+        plot()
+        call_distance_var.trace_add("write", lambda *args: plot())
+        call_speed_multiplier_var.trace_add("write", lambda *args: plot())
+
         def get_volume():
             current_pid = os.getpid()
             sessions = pycaw.AudioUtilities.GetAllSessions()
@@ -146,14 +207,14 @@ class Main:
                     return True
             return False
 
-        ttk.Label(settings_frame, text="Volume").grid(column=0, row=7, padx=5, pady=5)
+        ttk.Label(settings_frame, text="Volume").grid(column=0, row=8, padx=5, pady=5)
         volume_var = tk.DoubleVar(value=get_volume() * 100)
         volume_scale = ttk.Scale(settings_frame, variable=volume_var, from_=0, to=100, command=set_volume)
         volume_scale.bind("<ButtonRelease>", lambda e: util.play_beep())
-        volume_scale.grid(column=1, row=7, padx=5, pady=5)
+        volume_scale.grid(column=1, row=8, padx=5, pady=5)
 
-        ttk.Label(settings_frame, text="Default stages").grid(column=0, row=8, padx=5, pady=5)
-        ttk.Button(settings_frame, text="Edit default stages", command=self.on_button_default_stages).grid(column=1, row=8, padx=5, pady=5)
+        ttk.Label(settings_frame, text="Default stages").grid(column=0, row=9, padx=5, pady=5)
+        ttk.Button(settings_frame, text="Edit default stages", command=self.on_button_default_stages).grid(column=1, row=9, padx=5, pady=5)
 
         def save():
             self.config["voice"] = voice_var.get()
@@ -164,7 +225,7 @@ class Main:
             settings_window.withdraw()
 
         save_btn = ttk.Button(settings_frame, text="Save", command=save)
-        save_btn.grid(column=0, columnspan=2, row=9, padx=5, pady=5)
+        save_btn.grid(column=0, columnspan=2, row=10, padx=5, pady=5)
 
     def on_button_default_stages(self):
         stages_window = tk.Toplevel(self.root)

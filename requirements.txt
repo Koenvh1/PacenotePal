@@ -5,6 +5,7 @@ pygame
 setuptools<78.0.1
 pycaw
 sounddevice
+matplotlib
 numpy
 natsort
 psutil
