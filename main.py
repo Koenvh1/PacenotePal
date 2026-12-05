@@ -133,23 +133,23 @@ class Main:
             for child in plot_frame.winfo_children():
                 child.destroy()
 
-            x = np.linspace(0, 250, 251)
-            y = call_distance_var.get() * ((x * (5/18))**call_speed_multiplier_var.get())
+            x = np.linspace(1, 250, 251)
+            y1 = call_distance_var.get() * ((x * (5/18))**call_speed_multiplier_var.get())
 
             fig = Figure(figsize=(2.5, 2.0), dpi=100)
-            ax = fig.add_subplot(111)
+            ax1 = fig.add_subplot(111)
             fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
 
-            ax.plot(x, y, color="red", label="Call distance")
-            ax.set_xlim(0, 250)
-            ax.set_ylim(0, y.max())
+            ax1.plot(x, y1, color="red", label="Call distance (metres)")
+            ax1.set_xlim(0, 250)
+            ax1.set_ylim(0, y1.max())
 
-            ax.margins(0)
+            ax1.margins(0)
 
-            for spine in ax.spines.values():
+            for spine in ax1.spines.values():
                 spine.set_visible(False)
 
-            ax.tick_params(
+            ax1.tick_params(
                 axis="both",
                 direction="in",
                 pad=-18,
@@ -159,19 +159,57 @@ class Main:
                 color="black",
             )
 
-            ax.set_xticks(ax.get_xticks()[1:-1])
-            ax.set_yticks(ax.get_yticks()[1:-1])
+            ax1.set_xticks(ax1.get_xticks()[1:-1])
+            ax1.set_yticks(ax1.get_yticks()[1:-1])
 
             label_style = dict(
-                transform=ax.transAxes,  # 0-1 coordinates relative to the axes
+                transform=ax1.transAxes,  # 0-1 coordinates relative to the axes
                 fontsize=9,
                 color="black",
                 alpha=0.55,  # faint
             )
-            ax.text(0.98, 0.15, "Speed (km/h)", ha="right", va="bottom", **label_style)
-            ax.text(0.13, 0.98, "Distance (m)", ha="left", va="top", rotation=90, **label_style)
+            ax1.text(0.98, 0.15, "Speed (km/h)", ha="right", va="bottom", **label_style)
 
-            ax.grid(True, color="black", linewidth=0.4, alpha=0.3)
+            label_style = dict(
+                transform=ax1.transAxes,  # 0-1 coordinates relative to the axes
+                fontsize=9,
+                color="red",
+                alpha=0.55,  # faint
+            )
+            ax1.text(0.13, 0.98, "Distance (m)", ha="left", va="top", rotation=90, **label_style)
+
+            ax1.grid(True, color="red", linewidth=0.4, alpha=0.3)
+
+            ax2 = ax1.twinx()
+            y2 = (call_distance_var.get() * ((x * (5/18))**call_speed_multiplier_var.get())) / (x * (5/18))
+            ax2.plot(x, y2, color="blue", label="Call distance (seconds)")
+            ax2.set_ylim(0, y2.max())
+            ax2.margins(0)
+
+            for spine in ax2.spines.values():
+                spine.set_visible(False)
+
+            ax2.tick_params(
+                axis="both",
+                direction="in",
+                pad=-18,
+                labelsize=8,
+                labelcolor="black",
+                length=4,
+                color="black",
+            )
+
+            ax2.set_yticks(ax2.get_yticks()[1:-1])
+
+            label_style = dict(
+                transform=ax2.transAxes,  # 0-1 coordinates relative to the axes
+                fontsize=9,
+                color="blue",
+                alpha=0.55,  # faint
+            )
+            ax2.text(0.80, 0.98, "Distance (sec)", ha="left", va="top", rotation=90, **label_style)
+
+            ax2.grid(True, color="blue", linewidth=0.4, alpha=0.3)
 
             canvas = FigureCanvasTkAgg(fig, master=plot_frame)
             widget = canvas.get_tk_widget()
