@@ -161,6 +161,7 @@ added to the list, send me a message :-)
 | Griso Lucato (Italian)     | https://www.overtake.gg/downloads/new-pacenotes-ita-eng-spa-fra-and-new-co-driver-griso-lucato-ita.83666/              |
 | Derek Ringer (English)     | https://www.overtake.gg/downloads/derek-ringer-co-driver-voice-pack.88164/                                             |
 | Terry Harryman             | https://www.overtake.gg/downloads/terry-harryman-co-driver-mod-ari-vatanens-co-driver-famous-ohh-dear-god-voice.89060/ |
+| Miikka Anttila (Finnish) | https://ko-fi.com/s/18ebdd1b6b |
 
 Thanks to
 ---------
