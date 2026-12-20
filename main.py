@@ -86,7 +86,7 @@ class Main:
         settings_window = tk.Toplevel(self.root)
         settings_window.title("Settings")
         settings_window.iconbitmap(util.resource_path("icon.ico"))
-        settings_window.geometry("280x600")
+        settings_window.geometry("280x640")
 
         settings_frame = ttk.Frame(settings_window)
         settings_frame.pack(fill="x", padx=10, pady=10)
@@ -245,25 +245,31 @@ class Main:
                     return True
             return False
 
-        ttk.Label(settings_frame, text="Volume").grid(column=0, row=8, padx=5, pady=5)
+        ttk.Label(settings_frame, text="Autostart").grid(column=0, row=8, padx=5, pady=5)
+        autostart_var = tk.BooleanVar(value=self.config.get("autostart", False))
+        autostart_checkbox = ttk.Checkbutton(settings_frame, variable=autostart_var, text="Start stage on startup")
+        autostart_checkbox.grid(column=1, row=8, padx=5, pady=5)
+
+        ttk.Label(settings_frame, text="Volume").grid(column=0, row=9, padx=5, pady=5)
         volume_var = tk.DoubleVar(value=get_volume() * 100)
         volume_scale = ttk.Scale(settings_frame, variable=volume_var, from_=0, to=100, command=set_volume)
         volume_scale.bind("<ButtonRelease>", lambda e: util.play_beep())
-        volume_scale.grid(column=1, row=8, padx=5, pady=5)
+        volume_scale.grid(column=1, row=9, padx=5, pady=5)
 
-        ttk.Label(settings_frame, text="Default stages").grid(column=0, row=9, padx=5, pady=5)
-        ttk.Button(settings_frame, text="Edit default stages", command=self.on_button_default_stages).grid(column=1, row=9, padx=5, pady=5)
+        ttk.Label(settings_frame, text="Default stages").grid(column=0, row=10, padx=5, pady=5)
+        ttk.Button(settings_frame, text="Edit default stages", command=self.on_button_default_stages).grid(column=1, row=10, padx=5, pady=5)
 
         def save():
             self.config["voice"] = voice_var.get()
             self.config["call_distance"] = call_distance_var.get()
             self.config["calls_ahead"] = calls_ahead_var.get()
             self.config["call_speed_multiplier"] = call_speed_multiplier_var.get()
+            self.config["autostart"] = autostart_var.get()
             yaml.dump(self.config, open("config.yml", "w", encoding="utf-8"))
             settings_window.withdraw()
 
         save_btn = ttk.Button(settings_frame, text="Save", command=save)
-        save_btn.grid(column=0, columnspan=2, row=10, padx=5, pady=5)
+        save_btn.grid(column=0, columnspan=2, row=11, padx=5, pady=5)
 
     def on_button_default_stages(self):
         stages_window = tk.Toplevel(self.root)
@@ -379,6 +385,9 @@ class Main:
 
         # Play nothing to start audio session
         threading.Thread(target=util.initialise_audio, daemon=True).start()
+
+        if self.config.get("autostart"):
+            self.on_button_start()
 
         root.mainloop()
 
